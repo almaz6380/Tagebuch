@@ -347,5 +347,26 @@ export const tr: Messages = {
     cell: (date, mood) => `${date}: ${mood}`,
   },
 
+  moreApps: {
+    title: "WellApps’ten daha fazlası",
+    schachName: "Chess University",
+    weltgeschichteName: "Dünya Tarihi",
+    lines: {
+      wellapps: "Tüm oyunlarımız tarayıcıda ücretsiz",
+      mahjong: "Mahjong solitaire, düellolar ve Riichi",
+      fixthemix: "Meyve suyu barında renk sıralama",
+      anigosha: "Anime bilgi yarışması ve düellolar",
+      swaply: "Kötü alışkanlıkları iyileriyle değiştir",
+      weltgeschichte: "Çağlar, zaman çizelgesi ve quiz",
+      watten: "Klasik Alp kart oyunları",
+      fullrep: "Antrenman ve beslenme takibi",
+      batak: "Kahvehanede Türk kart oyunu",
+      schach: "Satranç öğren, bulmacalar ve online oyunlar",
+      wormattack: "Arenada solucan düelloları",
+      loonpop: "Yaprak üfleyiciyle balon macerası",
+      calcumeter: "Hesap makinesi, döviz ve birimler",
+    },
+  },
+
   dialog: { cancel: 'Vazgeç' },
 };

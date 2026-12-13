@@ -360,5 +360,26 @@ export const pl: Messages = {
     cell: (date, mood) => `${date}: ${mood}`,
   },
 
+  moreApps: {
+    title: "Więcej od WellApps",
+    schachName: "Chess University",
+    weltgeschichteName: "Historia świata",
+    lines: {
+      wellapps: "Wszystkie nasze gry za darmo w przeglądarce",
+      mahjong: "Pasjans mahjong, pojedynki i Riichi",
+      fixthemix: "Sortowanie kolorów w barze z sokami",
+      anigosha: "Quiz anime i pojedynki",
+      swaply: "Zamień złe nawyki na dobre",
+      weltgeschichte: "Epoki, oś czasu i quiz",
+      watten: "Klasyczne alpejskie gry karciane",
+      fullrep: "Dziennik treningu i diety",
+      batak: "Turecka gra karciana w kawiarni",
+      schach: "Nauka szachów, zadania i gry online",
+      wormattack: "Pojedynki robaków na arenie",
+      loonpop: "Przygoda balonu z dmuchawą do liści",
+      calcumeter: "Kalkulator, waluty i jednostki",
+    },
+  },
+
   dialog: { cancel: 'Anuluj' },
 };

@@ -347,5 +347,26 @@ export const ja: Messages = {
     cell: (date, mood) => `${date}：${mood}`,
   },
 
+  moreApps: {
+    title: "WellAppsのほかのアプリ",
+    schachName: "Chess University",
+    weltgeschichteName: "世界史",
+    lines: {
+      wellapps: "すべてのゲームをブラウザで無料",
+      mahjong: "麻雀ソリティア、対戦、リーチ麻雀",
+      fixthemix: "ジュースバーで色を仕分け",
+      anigosha: "アニメクイズと対戦",
+      swaply: "悪い習慣を良い習慣に置き換えよう",
+      weltgeschichte: "時代・年表・クイズ",
+      watten: "アルプス地方の伝統カードゲーム",
+      fullrep: "トレーニングと食事の記録",
+      batak: "喫茶店で遊ぶトルコのカードゲーム",
+      schach: "チェスを学ぶ・パズル・オンライン対戦",
+      wormattack: "アリーナでワーム対決",
+      loonpop: "リーフブロワーで風船の冒険",
+      calcumeter: "電卓・通貨・単位換算",
+    },
+  },
+
   dialog: { cancel: 'キャンセル' },
 };

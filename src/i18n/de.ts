@@ -350,5 +350,26 @@ export const de = {
     cell: (date: string, mood: string) => `${date}: ${mood}`,
   },
 
+  moreApps: {
+    title: "Mehr von WellApps",
+    schachName: "Schach Universität",
+    weltgeschichteName: "Weltgeschichte",
+    lines: {
+      wellapps: "Alle unsere Spiele gratis im Browser",
+      mahjong: "Mahjong-Solitaire, Duelle & Riichi",
+      fixthemix: "Farben sortieren in der Saftbar",
+      anigosha: "Anime-Quiz & Duelle",
+      swaply: "Schlechte Gewohnheiten tauschen",
+      weltgeschichte: "Epochen, Zeitleiste & Quiz",
+      watten: "Kartenspiele mit dem doppeldeutschen Blatt",
+      fullrep: "Training & Ernährung tracken",
+      batak: "Türkisches Kartenspiel im Kaffeehaus",
+      schach: "Schach lernen, Rätsel & Online-Partien",
+      wormattack: "Wurm-Duelle in der Arena",
+      loonpop: "Ballon-Abenteuer mit dem Laubgebläse",
+      calcumeter: "Rechner, Währungen & Einheiten",
+    },
+  },
+
   dialog: { cancel: 'Abbrechen' },
 };

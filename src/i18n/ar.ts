@@ -387,5 +387,26 @@ export const ar: Messages = {
     cell: (date, mood) => `${date}: ${mood}`,
   },
 
+  moreApps: {
+    title: "المزيد من WellApps",
+    schachName: "Chess University",
+    weltgeschichteName: "تاريخ العالم",
+    lines: {
+      wellapps: "كل ألعابنا مجانًا في المتصفح",
+      mahjong: "ماهجونغ سوليتير ومبارزات وريتشي",
+      fixthemix: "فرز الألوان في بار العصائر",
+      anigosha: "اختبار أنمي ومبارزات",
+      swaply: "استبدل العادات السيئة بعادات جيدة",
+      weltgeschichte: "عصور وخط زمني واختبارات",
+      watten: "ألعاب ورق كلاسيكية من جبال الألب",
+      fullrep: "متتبع التمارين والتغذية",
+      batak: "لعبة ورق تركية في المقهى",
+      schach: "تعلّم الشطرنج والألغاز والمباريات عبر الإنترنت",
+      wormattack: "مبارزات الديدان في الحلبة",
+      loonpop: "مغامرة بالون مع منفاخ الأوراق",
+      calcumeter: "آلة حاسبة وعملات ووحدات",
+    },
+  },
+
   dialog: { cancel: 'إلغاء' },
 };

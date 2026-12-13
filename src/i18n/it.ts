@@ -349,5 +349,26 @@ export const it: Messages = {
     cell: (date, mood) => `${date}: ${mood}`,
   },
 
+  moreApps: {
+    title: "Altro da WellApps",
+    schachName: "Chess University",
+    weltgeschichteName: "Storia del Mondo",
+    lines: {
+      wellapps: "Tutti i nostri giochi gratis nel browser",
+      mahjong: "Mahjong solitario, duelli e Riichi",
+      fixthemix: "Ordina i colori al bar dei succhi",
+      anigosha: "Quiz sugli anime e duelli",
+      swaply: "Sostituisci le cattive abitudini",
+      weltgeschichte: "Epoche, linea del tempo e quiz",
+      watten: "Giochi di carte classici delle Alpi",
+      fullrep: "Diario di allenamento e alimentazione",
+      batak: "Gioco di carte turco al caffè",
+      schach: "Impara gli scacchi, puzzle e partite online",
+      wormattack: "Duelli di vermi nell’arena",
+      loonpop: "Avventura in palloncino col soffiatore",
+      calcumeter: "Calcolatrice, valute e unità",
+    },
+  },
+
   dialog: { cancel: 'Annulla' },
 };

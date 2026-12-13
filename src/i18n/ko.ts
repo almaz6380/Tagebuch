@@ -347,5 +347,26 @@ export const ko: Messages = {
     cell: (date, mood) => `${date}: ${mood}`,
   },
 
+  moreApps: {
+    title: "WellApps의 다른 앱",
+    schachName: "Chess University",
+    weltgeschichteName: "세계사",
+    lines: {
+      wellapps: "모든 게임을 브라우저에서 무료로",
+      mahjong: "마작 솔리테어, 대결, 리치 마작",
+      fixthemix: "주스 바에서 색깔 정리하기",
+      anigosha: "애니메이션 퀴즈와 대결",
+      swaply: "나쁜 습관을 좋은 습관으로 바꾸기",
+      weltgeschichte: "시대, 연표, 퀴즈",
+      watten: "알프스 지방의 전통 카드 게임",
+      fullrep: "운동과 식단 기록",
+      batak: "커피하우스의 터키 카드 게임",
+      schach: "체스 배우기, 퍼즐 & 온라인 대국",
+      wormattack: "아레나의 웜 결투",
+      loonpop: "낙엽 송풍기로 떠나는 풍선 모험",
+      calcumeter: "계산기, 환율 & 단위",
+    },
+  },
+
   dialog: { cancel: '취소' },
 };

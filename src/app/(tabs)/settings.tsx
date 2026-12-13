@@ -6,6 +6,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-na
 
 import { adsSupported, showAdPrivacyOptions } from '@/ads/ads';
 import { useAdState } from '@/ads/state';
+import { MoreApps } from '@/components/MoreApps';
 import { PIN_LENGTH, PinDots, PinPad } from '@/components/PinPad';
 import { Button, Card, Screen, T } from '@/components/Themed';
 import { useEntries } from '@/db/EntriesProvider';
@@ -93,6 +94,11 @@ export default function SettingsScreen() {
             <AdSettings />
           </>
         )}
+
+        <T variant="label" style={styles.section}>
+          {t.moreApps.title}
+        </T>
+        <MoreApps />
 
         <T variant="label" style={styles.section}>
           {t.settings.about}

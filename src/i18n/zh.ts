@@ -347,5 +347,26 @@ export const zh: Messages = {
     cell: (date, mood) => `${date}：${mood}`,
   },
 
+  moreApps: {
+    title: "更多 WellApps 应用",
+    schachName: "Chess University",
+    weltgeschichteName: "世界历史",
+    lines: {
+      wellapps: "我们的全部游戏，浏览器中免费畅玩",
+      mahjong: "麻将连连看、对战和立直麻将",
+      fixthemix: "在果汁吧给颜色分类",
+      anigosha: "动漫问答与对战",
+      swaply: "把坏习惯换成好习惯",
+      weltgeschichte: "时代、时间线与问答",
+      watten: "阿尔卑斯经典纸牌游戏",
+      fullrep: "训练与饮食记录",
+      batak: "咖啡馆里的土耳其纸牌游戏",
+      schach: "学国际象棋、谜题和在线对局",
+      wormattack: "竞技场中的蠕虫对决",
+      loonpop: "用吹叶机带气球去冒险",
+      calcumeter: "计算器、汇率和单位",
+    },
+  },
+
   dialog: { cancel: '取消' },
 };
