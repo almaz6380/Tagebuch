@@ -25,6 +25,20 @@ Web: Cloudflare Pages `https://tagebuch-c5j.pages.dev`, jeder Merge auf `main` d
   Compile-Fehler), Plurale über `pick()` (`plural.ts`). Neue Texte in allen 14 Dateien.
 - Backup (`src/lib/backup.ts`): JSON **Version 3** mit Fotos und Audio als base64; ältere Versionen
   werden weiter gelesen.
+- **Verschlüsselung (seit 1.0.1):** `src/lib/vault.ts` (AES-256-GCM, @noble/ciphers, eigene
+  base64/UTF-8 – Hermes hat kein Buffer/TextDecoder), `src/lib/keyStore.ts` (wo der Datenschlüssel
+  liegt), `src/db/secret.ts` (welche Felder verschlüsselt werden). Nativ Spalte `enc`, im Web Datensatz
+  `{id, date, deletedAt, createdAt, updatedAt, enc}`; alte Klartext-Einträge werden beim Laden umgewandelt.
+  Standard: Schlüssel im Keychain/Keystore (Web: localStorage; lässt er sich nicht speichern → Modus
+  `none`, Einträge bleiben Klartext). **Hochsicher-Modus**: Schlüssel mit PIN verschlossen (PBKDF2
+  100.000 Runden), statt PIN-Hash steht `secure` in `tagebuch.pin`, Biometrie aus. ⚠ PIN vergessen =
+  Einträge weg. ⚠ Beim Umschalten immer erst den neuen Schlüssel schreiben, dann den alten löschen.
+  ⚠ `android.allowBackup: false` muss bleiben: Google-Backup brächte Einträge ohne Schlüssel aufs neue
+  Gerät. Fotos und Sprachnotizen sind NICHT verschlüsselt, die Sicherung (Export) ist Klartext.
+  `EntriesProvider` lädt erst bei `keyReady` (useLock). Entwürfe gehen durch `draftCodec.ts`.
+- **Mehr von WellApps:** `src/lib/wellapps.ts`, `src/components/MoreApps.tsx`, Symbole
+  `assets/wellapps/`, Texte `moreApps` in allen 14 Sprachen. Gemeinsame Liste aller Apps:
+  `docs/wellapps-liste.json`. Apps ohne iOS-ID werden auf iPhones ausgeblendet.
 - Werbung: AdMob Banner + Interstitial (UMP + ATT), Kauf „Werbung entfernen“
   `io.github.almaz6380.tagebuch.noads` (2,99 €; bei Play **netto 2,49 €** eintragen) via expo-iap.
 
@@ -51,7 +65,8 @@ Sie sind der Grund, warum die App im Store besteht — nicht zurückbauen, in St
 Gebaut wird im Repo **almaz6380/mahjong-app**, Workflow **„Tagebuch Release“** (`tagebuch-release.yml`,
 nutzt dessen Secrets). Inputs: `plattform` (beide/ios/android), `upload`, `einreichen`.
 Build-Nummer = `run_number + 100`. Immer erst `upload=false` (Probebuild), dann der echte Lauf.
-Version bleibt 1.0.0, bis die erste Fassung veröffentlicht ist.
+Version 1.0.1 (13.12.2026) ist nur fürs Android-Update gedacht; iOS 1.0.0 liegt noch in der Prüfung.
+⚠ Solange iOS 1.0.0 in der Prüfung ist, keinen iOS-Lauf starten (`asc.py` würde Version 1.0.1 anlegen).
 - `scripts/asc.py` (App Store Connect), `scripts/play.py` (Play, neue Monetarisierungs-API
   `onetimeproducts`). Texte je Sprache in `store/locales/<lang>.json` (`store_locales.py`),
   Kategorie/Altersfreigabe/Prüfkontakt/Prüfnotizen in `store/texte.json`.
@@ -110,6 +125,12 @@ Version bleibt 1.0.0, bis die erste Fassung veröffentlicht ist.
   Meldungen jetzt vollständig aus (`resolve_items`, `describe_submission`).
   Zum erneuten Einreichen ohne Neubau: Workflow **„Tagebuch iOS einreichen“** (mahjong-app,
   `tagebuch-einreichen.yml`, Input `build`).
+
+## Stand 13.12.2026
+1.0.1 auf `claude/zealous-planck-ix3dj2`: Verschlüsselung + Hochsicher-Modus, Mehr von WellApps,
+Expo-Pakete per `expo install --fix` (expo-doctor 20/20). Geprüft: tsc, lint, Krypto-Test in Node,
+Web-Durchlauf in Chromium. Nicht auf Geräten. iOS 1.0.0 laut Josef weiter in Prüfung (App Store öffentlich
+noch nicht zu finden).
 
 ## Stand 22.11.2026
 iOS 1.0.0 / Build 126 (Absturz-Fix) in Apples Prüfung (eingereicht 22.11., 16:56), nach Ablehnung
