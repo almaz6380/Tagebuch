@@ -215,8 +215,11 @@ function ThemePreview({ preview, active, onPress }: { preview: Theme; active: bo
 function PinSettings() {
   const { theme } = useTheme();
   const { t } = useI18n();
-  const { hasPin, setPin, clearPin, biometricName, biometricEnabled, setBiometricEnabled } = useLock();
-  const [step, setStep] = useState<'idle' | 'enter' | 'confirm'>('idle');
+  const { hasPin, setPin, clearPin, biometricName, biometricEnabled, setBiometricEnabled, encrypted, secureMode, setSecureMode } =
+    useLock();
+  // 'secure': current PIN to switch secure mode on or off.
+  const [step, setStep] = useState<'idle' | 'enter' | 'confirm' | 'secure'>('idle');
+  const [busy, setBusy] = useState(false);
   const [first, setFirst] = useState('');
   const [current, setCurrent] = useState('');
   const [error, setError] = useState(false);
@@ -234,6 +237,16 @@ function PinSettings() {
     setCurrent(next);
     setError(false);
     if (next.length < PIN_LENGTH) return;
+    if (step === 'secure') {
+      setBusy(true);
+      const ok = await setSecureMode(!secureMode, next).finally(() => setBusy(false));
+      if (ok) reset();
+      else {
+        setError(true);
+        setTimeout(() => setCurrent(''), 500);
+      }
+      return;
+    }
     if (step === 'enter') {
       setFirst(next);
       setStep('confirm');
@@ -255,7 +268,17 @@ function PinSettings() {
     return (
       <Card style={{ alignItems: 'center' }}>
         <T style={{ fontFamily: theme.fonts.uiBold }}>
-          {error ? t.settings.pinMismatch : step === 'enter' ? t.settings.pinNew : t.settings.pinRepeat}
+          {step === 'secure'
+            ? error
+              ? t.settings.secureWrongPin
+              : busy
+                ? t.settings.secureWorking
+                : t.settings.secureEnterPin
+            : error
+              ? t.settings.pinMismatch
+              : step === 'enter'
+                ? t.settings.pinNew
+                : t.settings.pinRepeat}
         </T>
         <PinDots length={current.length} error={error} />
         <PinPad onDigit={onDigit} onDelete={() => setCurrent((p) => p.slice(0, -1))} />
@@ -288,7 +311,7 @@ function PinSettings() {
           />
         )}
       </View>
-      {hasPin && biometricName && (
+      {hasPin && biometricName && !secureMode && (
         <Pressable
           accessibilityRole="switch"
           accessibilityState={{ checked: biometricEnabled }}
@@ -300,6 +323,31 @@ function PinSettings() {
           </View>
           <Toggle on={biometricEnabled} />
         </Pressable>
+      )}
+      {hasPin && encrypted && (
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityState={{ checked: secureMode }}
+          onPress={async () => {
+            if (secureMode || (await confirm(t.settings.secureWarnTitle, t.settings.secureWarnBody, t.settings.secureEnable))) {
+              setStep('secure');
+            }
+          }}
+          style={[styles.toggleRow, { borderTopColor: theme.colors.border }]}>
+          <View style={{ flex: 1 }}>
+            <T style={{ fontFamily: theme.fonts.uiBold }}>{t.settings.secureTitle}</T>
+            <T variant="muted">{t.settings.secureHint}</T>
+          </View>
+          <Toggle on={secureMode} />
+        </Pressable>
+      )}
+      {encrypted && (
+        <View style={[styles.toggleRow, { borderTopColor: theme.colors.border }]}>
+          <Feather name="shield" size={18} color={theme.colors.accent} />
+          <T variant="muted" style={{ flex: 1 }}>
+            {t.settings.encryptedNote}
+          </T>
+        </View>
       )}
     </Card>
   );

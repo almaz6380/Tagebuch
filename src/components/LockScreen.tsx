@@ -13,6 +13,8 @@ export function LockScreen() {
   const { unlock, biometricEnabled, biometricName, unlockWithBiometrics } = useLock();
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
+  // In secure mode the PIN opens the key, which takes a moment on purpose.
+  const [checking, setChecking] = useState(false);
   const prompting = useRef(false);
 
   const tryBiometrics = useCallback(async () => {
@@ -36,12 +38,13 @@ export function LockScreen() {
   }, [tryBiometrics]);
 
   const onDigit = async (d: string) => {
-    if (pin.length >= PIN_LENGTH) return;
+    if (checking || pin.length >= PIN_LENGTH) return;
     const next = pin + d;
     setError(false);
     setPin(next);
     if (next.length === PIN_LENGTH) {
-      const ok = await unlock(next);
+      setChecking(true);
+      const ok = await unlock(next).finally(() => setChecking(false));
       if (!ok) {
         setError(true);
         setTimeout(() => setPin(''), 400);
@@ -53,7 +56,7 @@ export function LockScreen() {
     <View style={[StyleSheet.absoluteFill, styles.root, { backgroundColor: theme.colors.background }]}>
       <T variant="display">{t.appName}</T>
       <T variant="muted" style={{ marginTop: 6 }}>
-        {error ? t.lock.wrongPin : t.lock.enterPin}
+        {error ? t.lock.wrongPin : checking ? t.settings.secureWorking : t.lock.enterPin}
       </T>
       <PinDots length={pin.length} error={error} />
       <PinPad onDigit={onDigit} onDelete={() => setPin((p) => p.slice(0, -1))} />

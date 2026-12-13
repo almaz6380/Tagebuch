@@ -4,13 +4,31 @@ import { AppState, Platform } from 'react-native';
 
 import { authenticate, biometricKind, type BiometricKind } from './biometrics';
 import { getItem, removeItem, setItem } from './kv';
+import * as keys from './keyStore';
 
 const PIN_KEY = 'tagebuch.pin';
 const BIOMETRIC_KEY = 'tagebuch.biometric';
+/**
+ * Stored instead of the PIN hash in secure mode: a fast hash of a 4-digit PIN could be
+ * tried out in a moment and would make the slow key derivation of vault.ts pointless.
+ */
+const SECURE_MARKER = 'secure';
 
-// The PIN is an access lock for the app UI; the entries themselves are not encrypted.
+// The PIN locks the app UI. The entries are encrypted with a data key (keyStore.ts):
+// normally kept on the device, in "secure mode" wrapped with this PIN.
 async function hashPin(pin: string, salt: string) {
   return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `${salt}:${pin}`);
+}
+
+async function pinRecord(pin: string) {
+  const salt = randomSalt();
+  return `${salt}:${await hashPin(pin, salt)}`;
+}
+
+async function pinMatches(stored: string, pin: string) {
+  if (stored === SECURE_MARKER) return false;
+  const [salt, hash] = stored.split(':');
+  return (await hashPin(pin, salt)) === hash;
 }
 
 function randomSalt() {
@@ -29,6 +47,14 @@ type LockContextValue = {
   biometricEnabled: boolean;
   setBiometricEnabled: (on: boolean) => Promise<void>;
   unlockWithBiometrics: () => Promise<boolean>;
+  /** True once entries can be loaded: key known, or pin-mode journal unlocked. */
+  keyReady: boolean;
+  /** Entries are stored encrypted (false only if the browser can't keep the key). */
+  encrypted: boolean;
+  /** Secure mode: the key is wrapped with the PIN. Forgotten PIN = entries lost. */
+  secureMode: boolean;
+  /** Turning it on needs the current PIN; false if it was wrong. */
+  setSecureMode: (on: boolean, pin?: string) => Promise<boolean>;
 };
 
 const LockContext = createContext<LockContextValue | null>(null);
@@ -39,13 +65,26 @@ export function LockProvider({ children }: { children: ReactNode }) {
   const [locked, setLocked] = useState(false);
   const [biometricName, setBiometricName] = useState<BiometricKind | null>(null);
   const [biometricOn, setBiometricOn] = useState(false);
+  const [keyMode, setKeyMode] = useState<keys.KeyMode>('device');
+  const [keyReady, setKeyReady] = useState(false);
 
   useEffect(() => {
-    Promise.all([getItem(PIN_KEY), getItem(BIOMETRIC_KEY), biometricKind().catch(() => null)]).then(([value, bio, name]) => {
+    Promise.all([
+      getItem(PIN_KEY),
+      getItem(BIOMETRIC_KEY),
+      biometricKind().catch(() => null),
+      keys.loadKey().catch((err) => {
+        console.error('Could not load the data key', err);
+        return { mode: 'none' as const, key: null };
+      }),
+    ]).then(([value, bio, name, loaded]) => {
       setStored(value);
-      setLocked(!!value);
+      // Pin mode always starts locked, even if the PIN hash were missing.
+      setLocked(!!value || loaded.mode === 'pin');
       setBiometricOn(bio === '1');
       setBiometricName(name);
+      setKeyMode(loaded.mode);
+      setKeyReady(loaded.mode !== 'pin');
       setReady(true);
     });
   }, []);
@@ -62,29 +101,73 @@ export function LockProvider({ children }: { children: ReactNode }) {
 
   const unlock = useCallback(
     async (pin: string) => {
+      if (keyMode === 'pin') {
+        // The wrapped key is the real check: a wrong PIN can't open it.
+        if (!(await keys.unlockWithPin(pin))) return false;
+        setKeyReady(true);
+        setLocked(false);
+        return true;
+      }
       if (!stored) return true;
-      const [salt, hash] = stored.split(':');
-      const ok = (await hashPin(pin, salt)) === hash;
+      const ok = await pinMatches(stored, pin);
       if (ok) setLocked(false);
       return ok;
     },
-    [stored],
+    [stored, keyMode],
   );
 
-  const setPin = useCallback(async (pin: string) => {
-    const salt = randomSalt();
-    const value = `${salt}:${await hashPin(pin, salt)}`;
-    await setItem(PIN_KEY, value);
-    setStored(value);
-  }, []);
+  const setPin = useCallback(
+    async (pin: string) => {
+      if (keyMode === 'pin') {
+        await keys.rewrap(pin);
+        await setItem(PIN_KEY, SECURE_MARKER);
+        setStored(SECURE_MARKER);
+        return;
+      }
+      const value = await pinRecord(pin);
+      await setItem(PIN_KEY, value);
+      setStored(value);
+    },
+    [keyMode],
+  );
 
   const clearPin = useCallback(async () => {
+    // Without a PIN there is nothing to wrap the key with: keep it on the device again.
+    if (keyMode === 'pin') {
+      await keys.disablePinMode();
+      setKeyMode('device');
+    }
     await removeItem(PIN_KEY);
     await removeItem(BIOMETRIC_KEY);
     setStored(null);
     setBiometricOn(false);
     setLocked(false);
-  }, []);
+  }, [keyMode]);
+
+  const setSecureMode = useCallback(
+    async (on: boolean, pin?: string) => {
+      if (on) {
+        if (!stored || !pin || !(await pinMatches(stored, pin))) return false;
+        await keys.enablePinMode(pin);
+        await setItem(PIN_KEY, SECURE_MARKER);
+        setStored(SECURE_MARKER);
+        // Biometrics can't open the wrapped key, so it is switched off.
+        await removeItem(BIOMETRIC_KEY);
+        setBiometricOn(false);
+        setKeyMode('pin');
+      } else {
+        // The PIN is needed again for the normal PIN hash.
+        if (!pin || !(await keys.unlockWithPin(pin))) return false;
+        const value = await pinRecord(pin);
+        await keys.disablePinMode();
+        await setItem(PIN_KEY, value);
+        setStored(value);
+        setKeyMode('device');
+      }
+      return true;
+    },
+    [stored],
+  );
 
   const setBiometricEnabled = useCallback(async (on: boolean) => {
     // Confirm with a scan before turning it on, so it's known to work.
@@ -94,7 +177,7 @@ export function LockProvider({ children }: { children: ReactNode }) {
     setBiometricOn(on);
   }, []);
 
-  const biometricEnabled = biometricOn && !!biometricName && !!stored;
+  const biometricEnabled = biometricOn && !!biometricName && !!stored && keyMode !== 'pin';
 
   const unlockWithBiometrics = useCallback(async () => {
     if (!biometricEnabled) return false;
@@ -115,8 +198,12 @@ export function LockProvider({ children }: { children: ReactNode }) {
       biometricEnabled,
       setBiometricEnabled,
       unlockWithBiometrics,
+      keyReady,
+      encrypted: keyMode !== 'none',
+      secureMode: keyMode === 'pin',
+      setSecureMode,
     }),
-    [ready, stored, locked, unlock, setPin, clearPin, biometricName, biometricEnabled, setBiometricEnabled, unlockWithBiometrics],
+    [ready, stored, locked, unlock, setPin, clearPin, biometricName, biometricEnabled, setBiometricEnabled, unlockWithBiometrics, keyReady, keyMode, setSecureMode],
   );
 
   return <LockContext.Provider value={value}>{children}</LockContext.Provider>;

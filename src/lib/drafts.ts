@@ -1,5 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 
+import { decodeDraft, encodeDraft } from './draftCodec';
 import type { DraftData } from './draftTypes';
 
 // One JSON file per draft; SecureStore (kv) is too small for long texts.
@@ -9,7 +10,7 @@ export async function loadDraft(key: string): Promise<DraftData | null> {
   const file = fileFor(key);
   if (!file.exists) return null;
   try {
-    return JSON.parse(await file.text()) as DraftData;
+    return decodeDraft(await file.text());
   } catch {
     return null;
   }
@@ -18,7 +19,7 @@ export async function loadDraft(key: string): Promise<DraftData | null> {
 export async function saveDraft(key: string, draft: DraftData) {
   const file = fileFor(key);
   if (!file.exists) file.create();
-  await file.write(JSON.stringify(draft));
+  await file.write(encodeDraft(draft));
 }
 
 export async function clearDraft(key: string) {

@@ -37,6 +37,7 @@
     },
     "android": {
       "package": "io.github.almaz6380.tagebuch",
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#F5EFE3",
         "foregroundImage": "./assets/android-icon-foreground.png",

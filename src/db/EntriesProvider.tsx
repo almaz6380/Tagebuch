@@ -1,6 +1,8 @@
 import * as Crypto from 'expo-crypto';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { currentKey } from '@/lib/keyStore';
+import { useLock } from '@/lib/LockProvider';
 import { cancelCapsule, scheduleCapsule, syncCapsules } from '@/lib/reminder';
 import { deleteAudio } from './audio';
 import { deletePhoto } from './photos';
@@ -54,17 +56,20 @@ async function deleteForGood(e: Entry) {
 export function EntriesProvider({ children }: { children: ReactNode }) {
   const [all, setAll] = useState<Entry[]>([]);
   const [loaded, setLoaded] = useState(false);
+  // In pin mode the key – and so the entries – only exist after unlocking.
+  const { keyReady } = useLock();
 
   useEffect(() => {
+    if (!keyReady || loaded) return;
     (async () => {
-      const list = await storage.loadAll();
+      const list = await storage.loadAll(currentKey());
       const expired = list.filter((e) => e.deletedAt != null && Date.now() - e.deletedAt > TRASH_MS);
       for (const e of expired) await deleteForGood(e);
       setAll(sortEntries(list.filter((e) => !expired.includes(e))));
     })()
       .catch((err) => console.error('Could not load entries', err))
       .finally(() => setLoaded(true));
-  }, []);
+  }, [keyReady, loaded]);
 
   const entries = useMemo(() => all.filter((e) => e.deletedAt == null), [all]);
   const today = todayISO();
@@ -81,7 +86,7 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
   const get = useCallback((id: string) => entries.find((e) => e.id === id), [entries]);
 
   const write = useCallback(async (entry: Entry) => {
-    await storage.put(entry);
+    await storage.put(entry, currentKey());
     setAll((prev) => sortEntries([...prev.filter((e) => e.id !== entry.id), entry]));
   }, []);
 
@@ -151,7 +156,7 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
         byId.set(e.id, e);
         changed.push(e);
       }
-      for (const e of changed) await storage.put(e);
+      for (const e of changed) await storage.put(e, currentKey());
       if (changed.length) setAll(sortEntries([...byId.values()]));
       await syncCapsules(changed.filter((e) => e.deletedAt == null)).catch(() => {});
       return { added, updated, unchanged: list.length - changed.length };
