@@ -130,7 +130,8 @@ Version 1.0.1 (13.12.2026) ist nur fürs Android-Update gedacht; iOS 1.0.0 liegt
 1.0.1 auf `claude/zealous-planck-ix3dj2`: Verschlüsselung + Hochsicher-Modus, Mehr von WellApps,
 Expo-Pakete per `expo install --fix` (expo-doctor 20/20). Geprüft: tsc, lint, Krypto-Test in Node,
 Web-Durchlauf in Chromium. Nicht auf Geräten. iOS 1.0.0 laut Josef weiter in Prüfung (App Store öffentlich
-noch nicht zu finden).
+noch nicht zu finden). 14.12.: nach `main` (Web live), „Tagebuch Android-Test“ grün (API 34/35),
+**Android 1.0.1 / versionCode 127 in Produktion an alle**, von Play direkt übernommen.
 
 ## Stand 22.11.2026
 iOS 1.0.0 / Build 126 (Absturz-Fix) in Apples Prüfung (eingereicht 22.11., 16:56), nach Ablehnung
