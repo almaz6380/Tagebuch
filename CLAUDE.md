@@ -5,6 +5,13 @@ Diary“, Anzeigename „My Journal“ (je Sprache übersetzt, `locales/<lang>.j
 `io.github.almaz6380.tagebuch`, 14 Sprachen. Betreiber Josef Gallab. **Mit Josef auf Deutsch arbeiten.**
 Allgemeine Expo-Regeln stehen in `AGENTS.md`.
 
+**Zusammenarbeit mit Muse:** Vor größeren Arbeiten `STATUS.md` und
+`docs/agenten-bruecke.md` lesen sowie offene PRs und Issues prüfen.
+Produktionsbranch ist `main`; der GitHub-Default-Branch `claude/tagebuch-app`
+ist veraltet. Nach Abschluss oder Übergabe `STATUS.md` aktualisieren. Das Repo
+ist öffentlich: keine Secrets oder privaten persönlichen Daten in Dateien,
+Issues, PRs oder Commit-Nachrichten.
+
 ## Befehle
 ```bash
 npx tsc --noEmit && npx expo lint     # vor jedem Commit
