@@ -40,6 +40,12 @@ Web: Cloudflare Pages `https://tagebuch-c5j.pages.dev`, jeder Merge auf `main` d
   `assets/wellapps/`, Texte `moreApps` in allen 14 Sprachen. Gemeinsame Liste aller Apps:
   `docs/wellapps-liste.json`. Apps ohne iOS-ID werden auf iPhones ausgeblendet.
 - Werbung: AdMob Banner + Interstitial (UMP + ATT), Kauf „Werbung entfernen“
+  ⚠ **19.12.2026: Apple lehnt Build 126 nach 5.1.1(iv) ab** (Tracking-Cookies nach „Ask App Not
+  to Track“). Fix in `src/ads/ads.ts`: Nach ATT-Ablehnung kein UMP-Formular mehr bei späteren
+  Starts (nur `requestInfoUpdate`), Publisher First-Party ID aus
+  (`setPublisherFirstPartyIdEnabled(false)` vor SDK-Start), nur nicht-personalisierte Ads;
+  personalisiert nur mit UMP- UND ATT-Zustimmung. Review Notes ergänzt, Antworttext in
+  `store/resolution-center-5.1.1.md` (Josef fügt ihn ein). Neue Einreichung als 1.0.1.
   `io.github.almaz6380.tagebuch.noads` (2,99 €; bei Play **netto 2,49 €** eintragen) via expo-iap.
 
 ## Die vier eigenen Funktionen (Antwort auf Apples 4.3(a), Oktober 2026)
@@ -65,8 +71,9 @@ Sie sind der Grund, warum die App im Store besteht — nicht zurückbauen, in St
 Gebaut wird im Repo **almaz6380/mahjong-app**, Workflow **„Tagebuch Release“** (`tagebuch-release.yml`,
 nutzt dessen Secrets). Inputs: `plattform` (beide/ios/android), `upload`, `einreichen`.
 Build-Nummer = `run_number + 100`. Immer erst `upload=false` (Probebuild), dann der echte Lauf.
-Version 1.0.1 (13.12.2026) ist nur fürs Android-Update gedacht; iOS 1.0.0 liegt noch in der Prüfung.
-⚠ Solange iOS 1.0.0 in der Prüfung ist, keinen iOS-Lauf starten (`asc.py` würde Version 1.0.1 anlegen).
+Version 1.0.1: Android seit 14.12.2026 in Produktion; iOS 1.0.0 (Build 126) wurde am
+19.12.2026 nach 5.1.1(iv) abgelehnt, die Neueinreichung läuft als 1.0.1 (`asc.py` benennt die
+editierbare Version um bzw. legt sie an).
 - `scripts/asc.py` (App Store Connect), `scripts/play.py` (Play, neue Monetarisierungs-API
   `onetimeproducts`). Texte je Sprache in `store/locales/<lang>.json` (`store_locales.py`),
   Kategorie/Altersfreigabe/Prüfkontakt/Prüfnotizen in `store/texte.json`.
