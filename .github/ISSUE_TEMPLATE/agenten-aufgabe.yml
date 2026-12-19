@@ -1,0 +1,49 @@
+name: Agenten-Aufgabe
+description: Aufgabe an Muse, Claude Code oder Josef übergeben
+title: "[Für Muse] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dieses Repository ist öffentlich. Keine Zugangsdaten, Tokens,
+        privaten E-Mail-Adressen oder persönlichen Daten eintragen.
+        Ablauf und Zuständigkeiten stehen in `docs/agenten-bruecke.md`.
+  - type: dropdown
+    id: empfaenger
+    attributes:
+      label: Empfänger
+      options:
+        - Muse
+        - Claude Code
+        - Josef
+    validations:
+      required: true
+  - type: textarea
+    id: ziel
+    attributes:
+      label: Ziel
+      description: Was soll am Ende erreicht sein?
+    validations:
+      required: true
+  - type: textarea
+    id: kontext
+    attributes:
+      label: Kontext
+      description: Relevante Links, Commits, PRs, Builds oder Fehlermeldungen
+  - type: textarea
+    id: grenzen
+    attributes:
+      label: Grenzen
+      description: Was darf nicht geändert oder ausgelöst werden?
+  - type: textarea
+    id: fertig
+    attributes:
+      label: Fertig, wenn
+      description: Prüfbare Abschlussbedingungen
+    validations:
+      required: true
+  - type: textarea
+    id: freigaben
+    attributes:
+      label: Freigaben und Kosten
+      description: Was Josef bereits erlaubt hat und was noch offen ist

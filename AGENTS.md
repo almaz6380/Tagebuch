@@ -1,5 +1,14 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Shared status and agent handoffs
+
+Before starting substantial work, read `STATUS.md` and
+`docs/agenten-bruecke.md`, and check open pull requests and issues. The
+production branch is `main`; the GitHub default branch `claude/tagebuch-app`
+is outdated. Update `STATUS.md` after completing or handing over work. This
+repository is public, so never put secrets or private personal data in files,
+issues, pull requests, or commit messages.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
